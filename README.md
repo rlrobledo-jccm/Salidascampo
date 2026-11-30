@@ -18,7 +18,7 @@ No hay servidor. Tus datos, la plantilla, las órdenes y los tickets se guardan 
 ## Publicar en GitHub Pages
 
 1. Crea un repositorio en GitHub (por ejemplo `salidas-campo`). En la cuenta gratuita, Pages necesita que sea **público**; no pasa nada, porque el código no contiene datos tuyos.
-2. Sube el contenido de esta carpeta a la raíz del repositorio (incluido el archivo oculto `.nojekyll`). Desde la web: *Add file → Upload files* y arrastra todo.
+2. Sube a la raíz del repositorio `index.html`, `manifest.webmanifest`, `sw.js` y la carpeta `icons`. Lo imprescindible es `index.html`: con él solo la app ya funciona.
 3. En el repositorio: *Settings → Pages → Build and deployment → Source: Deploy from a branch*, rama `main`, carpeta `/ (root)` y *Save*.
 4. En uno o dos minutos estará en `https://TU-USUARIO.github.io/salidas-campo/`.
 5. Ábrela en el móvil y usa *Añadir a pantalla de inicio* (Chrome: menú ⋮ → *Instalar app*; Safari: compartir → *Añadir a pantalla de inicio*).
@@ -36,10 +36,8 @@ Si cambias archivos, sube la nueva versión y cambia `VERSION` en `sw.js` (por e
 ## Estructura
 
 ```
-index.html              interfaz
-js/app.js               lógica de la app y almacenamiento en el dispositivo
-js/motor.js             relleno de la plantilla Word (campos de combinación)
-js/parte.js             lectura y relleno de la orden de servicio PDF
-js/vendor/              JSZip (MIT), pdf-lib (MIT), PDF.js (Apache-2.0)
-sw.js, manifest.webmanifest, icons/   app instalable y sin conexión
+index.html              toda la app en un solo archivo (incluye JSZip (MIT), pdf-lib (MIT) y PDF.js (Apache-2.0))
+sw.js, manifest.webmanifest, icons/   para instalarla y usarla sin conexión
 ```
+
+Si la app no carga, verás un aviso amarillo «Cargando la app…» que no desaparece.
