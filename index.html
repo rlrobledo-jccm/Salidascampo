@@ -678,7 +678,7 @@ const PdfPlantilla = (() => {
       const vecinos = (y, x0, x1, size) => {
         let izq = -Infinity, der = Infinity;
         for (const it of items) {
-          if (Math.abs(it.y - y) > size * 0.6 || !it.s.trim() || /[{}]/.test(it.s)) continue;
+          if (Math.abs(it.y - y) > size * 1.2 || !it.s.trim() || /[{}]/.test(it.s)) continue;
           if (it.x + it.w <= x0 + 0.5) izq = Math.max(izq, it.x + it.w);
           else if (it.x >= x1 - 0.5) der = Math.min(der, it.x);
         }
@@ -785,14 +785,24 @@ const PdfPlantilla = (() => {
       let s = size, w = font.widthOfTextAtSize(v, s);
       let lineas = [v];
       if (w > hueco) {
-        s = Math.max(size * (/\s/.test(v) ? 0.75 : 0.6), size * hueco / w);
+        s = Math.max(size * 0.75, size * hueco / w);
         if (font.widthOfTextAtSize(v, s) > hueco && /\s/.test(v)) { s = size * 0.85; lineas = partir(font, s, v, hueco, hueco).slice(0, 2); }
+        else if (font.widthOfTextAtSize(v, s) > hueco && /^\d{1,2}:\d{2}$/.test(v)) {
+          // Hora en celda estrecha: en dos líneas («08:» / «00»), como hace Word
+          lineas = [v.slice(0, v.indexOf(':') + 1), v.slice(v.indexOf(':') + 1)];
+          s = Math.min(size, size * hueco / Math.max(...lineas.map(t => font.widthOfTextAtSize(t, size))));
+        } else if (font.widthOfTextAtSize(v, s) > hueco && v.length > 5) {
+          // Palabra larga (teléfono, email): en dos líneas
+          const h = Math.ceil(v.length / 2); lineas = [v.slice(0, h), v.slice(h)];
+          s = Math.min(size * 0.9, size * hueco / Math.max(...lineas.map(t => font.widthOfTextAtSize(t, size))));
+        }
       }
       const y0 = m.y + (lineas.length - 1) * s * 0.55;
+      const enPartes = m.partes && lineas.length === m.partes.length;
       lineas.forEach((t, i) => {
         const wt = font.widthOfTextAtSize(t, s);
         const x = m.alin === 'c' ? cx - wt / 2 : m.alin === 'r' ? m.x1 - wt : m.x0;
-        pg.drawText(t, { x, y: y0 - i * s * 1.1, size: s, font, color: negro });
+        pg.drawText(t, { x, y: enPartes ? m.partes[i].y : y0 - i * s * 1.1, size: s, font, color: negro });
       });
     }
     const out = await PDFDocument.create();
