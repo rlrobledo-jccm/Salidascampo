@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salidas de campo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4d36">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+/* VOICE: cuaderno de campo de un técnico de montes; sobrio y rápido de usar con una mano.
+   IDEA: la libreta de salidas: cada visita es una hoja con su sello de estado.
+   PICTURE: el propio formulario y las fichas del registro, con sellos de estado.
+   COLOUR and TYPE: verde pino dominante, papel claro, acento ámbar de chaleco; Barlow (rotulación de señal).
+   LAYOUT: una columna de 640px, barra inferior de pestañas en el móvil. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3ee,#0f1a14);--card:light-dark(#fff,#16241c);--ink:light-dark(#14211a,#e7efe9);--mute:light-dark(#56655c,#9fb2a6);
+--line:light-dark(#d9ddd4,#2a3d31);--pine:light-dark(#1f4d36,#7fc49b);--pineBg:light-dark(#1f4d36,#163826);--onPine:#f4f3ee;
+--amber:light-dark(#b85c00,#ffb257);--ok:light-dark(#1d6b3c,#7fd49c);--ko:light-dark(#a3261d,#ff8a80);--grey:light-dark(#6b6f6a,#a8ada7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{background:var(--pineBg);color:var(--onPine);padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 18px}
+header .in,main{max-width:640px;margin:0 auto}
+h1{font:700 30px/1.05 'Barlow Semi Condensed',sans-serif;margin:0}
+header p{margin:4px 0 0;opacity:.8;font-size:15px}
+main{padding:16px max(16px,env(safe-area-inset-left))}
+h2{font:700 22px/1.1 'Barlow Semi Condensed',sans-serif;margin:8px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+label small{font-weight:400;color:var(--mute)}
+input,textarea,select{width:100%;font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;padding:10px 4px;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;border-inline-start:1px solid var(--line);cursor:pointer;font-weight:500}
+.seg label:first-of-type{border:0}
+.seg input:checked+label{background:var(--pineBg);color:var(--onPine)}
+.seg input:focus-visible+label{outline:3px solid var(--amber);outline-offset:-3px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--pineBg);color:var(--onPine);border-color:transparent;width:100%}
+a.sm{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;font-weight:600;color:var(--pine)}
+button.sm{min-height:40px;padding:8px 12px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.dur{font:700 18px 'Barlow Semi Condensed',sans-serif;color:var(--pine);white-space:nowrap}
+.v{position:relative}
+.v .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.v .fecha{font:700 20px/1.1 'Barlow Semi Condensed',sans-serif;white-space:nowrap}
+.v .it{font-weight:600;margin:4px 0 2px}
+.v .mo{color:var(--mute);font-size:15px;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.v .meta{font-size:14px;color:var(--mute);margin-top:6px}
+.sello{font:700 13px 'Barlow Semi Condensed',sans-serif;letter-spacing:.02em;border:2px solid currentColor;border-radius:6px;padding:2px 8px;white-space:nowrap;transform:rotate(-2deg)}
+.s-prevista{color:var(--pine)}.s-pendiente{color:var(--amber)}.s-realizada{color:var(--ok)}.s-no_realizada{color:var(--ko)}.s-anulada{color:var(--grey)}
+.v.dim{opacity:.72}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.filtros button{flex:none;min-height:40px;font-size:15px}
+.filtros button[aria-pressed=true]{background:var(--pineBg);color:var(--onPine)}
+.resumen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.resumen div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.resumen b{display:block;font:700 24px 'Barlow Semi Condensed',sans-serif}
+.resumen span{font-size:13px;color:var(--mute)}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px;min-height:56px}
+nav a[aria-current=page]{color:var(--pine)}
+nav svg{width:24px;height:24px}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:92vw;z-index:9;font-weight:500;display:none}
+.aviso{border-left:4px solid var(--amber);background:var(--card);padding:12px 14px;border-radius:8px;margin-bottom:12px;font-size:15px}
+.dlg{border-top:1px dashed var(--line);margin-top:12px;padding-top:4px}
+.vacio{text-align:center;color:var(--mute);padding:32px 8px}
+html{scroll-padding-bottom:110px}
+[hidden]{display:none!important}
+.campo{display:flex;gap:8px;align-items:stretch}.campo input{flex:1}
+.campo button{flex:none}
+.mic[aria-pressed=true]{background:var(--ko);color:#fff;border-color:transparent}
+.ficha{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:15px;margin:8px 0 0}
+.ficha dt{color:var(--mute)}.ficha dd{margin:0;font-weight:600}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs figure{margin:0;position:relative;width:88px}
+.thumbs img,.thumbs .pdf{width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--bg);font-weight:700;color:var(--mute)}
+.thumbs button{position:absolute;top:-8px;right:-8px;min-height:32px;width:32px;padding:0;border-radius:50%}
+canvas.firma{width:100%;height:160px;background:#fff;border:1px dashed var(--line);border-radius:8px;touch-action:none}
+.paso{display:flex;gap:10px;align-items:baseline}.paso b{font:700 20px 'Barlow Semi Condensed',sans-serif;color:var(--pine)}
+.km{font-weight:600;color:var(--pine)}
+@media(min-width:900px){nav{position:sticky;top:0;inset:auto}body{padding-bottom:0}.toast{bottom:24px}}
+@media(prefers-reduced-motion:no-preference){.v{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>Salidas de campo</h1><p>Comisiones de servicio y petición de vehículo</p></div></header>
+<main>
+<div id="avisos"></div>
+
+<section id="v-nueva">
+<h2 id="tNueva">Nueva visita</h2>
+<form id="fv" class="card" novalidate>
+<input type="hidden" name="id">
+<div class="row">
+<div><label for="f-fecha">Fecha</label><input id="f-fecha" name="fecha" type="date" required></div>
+<div><label for="f-personas">Personas</label><input id="f-personas" name="personas" type="number" min="1" max="9" value="1" inputmode="numeric"></div>
+</div>
+<div class="row">
+<div><label for="f-salida">Hora salida</label><input id="f-salida" name="salida" type="time" value="08:00" required></div>
+<div><label for="f-llegada">Hora regreso</label><input id="f-llegada" name="llegada" type="time" value="15:00" required></div>
+</div>
+<p class="hint">Duración: <span class="dur" id="dur">7 horas</span></p>
+<label for="f-itin">Itinerario <small>p. ej. TOLEDO - MUP28 Oropesa - TOLEDO</small></label>
+<input id="f-itin" name="itinerario" list="itins" autocomplete="off" required>
+<datalist id="itins"></datalist>
+<label for="f-motivo">Motivo del desplazamiento</label>
+<textarea id="f-motivo" name="motivo" required></textarea>
+<label>Vehículo</label>
+<div class="seg" role="radiogroup" aria-label="Vehículo">
+<input type="radio" name="vehiculo" id="vh-no" value="no" checked><label for="vh-no">No necesito</label>
+<input type="radio" name="vehiculo" id="vh-sin" value="sin"><label for="vh-sin">Sin conductor</label>
+<input type="radio" name="vehiculo" id="vh-con" value="con"><label for="vh-con">Con conductor</label>
+</div>
+<div id="tipoBox" hidden><label for="f-tipo">Tipo de vehículo</label><select id="f-tipo" name="tipo"></select></div>
+<label>Salida desde</label>
+<div class="seg two" role="radiogroup" aria-label="Salida desde">
+<input type="radio" name="desde" id="de-c" value="centro" checked><label for="de-c">Centro de trabajo</label>
+<input type="radio" name="desde" id="de-r" value="residencia"><label for="de-r">Localidad de residencia</label>
+</div>
+<div class="acts"><button class="pri" type="submit" id="bGuardar">Guardar visita</button></div>
+<div class="acts" id="editActs" hidden><button type="button" id="bCancelEd" class="sm">Cancelar edición</button></div>
+<p class="hint" id="fmsg"></p>
+</form>
+</section>
+
+<section id="v-registro" hidden>
+<h2>Registro de salidas</h2>
+<div class="resumen" id="resumen"></div>
+<div class="filtros" id="filtros"></div>
+<div id="lista"></div>
+<div class="acts"><button type="button" id="bCsv" class="sm">Exportar registro (CSV)</button><button type="button" id="bCopy" class="sm">Copiar registro</button></div>
+</section>
+
+<section id="v-seguimiento" hidden>
+<p><a href="#registro">← Registro</a></p>
+<h2>Seguimiento y parte del vehículo</h2>
+<div class="card v" id="sgCab"></div>
+<div class="card">
+<div class="paso"><b>1</b><h3 style="margin:0">Orden de servicio del Parque Móvil</h3></div>
+<p class="hint" id="sgOrdenEstado">Selecciona el PDF de la orden que te ha enviado el Parque Móvil.</p>
+<dl class="ficha" id="sgOrden" hidden></dl>
+<label for="sgOrdenFile">Seleccionar PDF de la orden</label>
+<input id="sgOrdenFile" type="file" accept="application/pdf,.pdf">
+</div>
+<form class="card" id="fs" novalidate>
+<div class="paso"><b>2</b><h3 style="margin:0">Datos del parte</h3></div>
+<label for="s-ini">Día y hora de inicio real</label>
+<div class="campo"><input id="s-ini" name="inicioReal" type="datetime-local"><button type="button" class="sm" data-ahora="s-ini">Ahora</button></div>
+<label for="s-fin">Día y hora de fin real</label>
+<div class="campo"><input id="s-fin" name="finReal" type="datetime-local"><button type="button" class="sm" data-ahora="s-fin">Ahora</button></div>
+<div class="row">
+<div><label for="s-kmi">Kms al inicio</label><input id="s-kmi" name="kmInicio" inputmode="numeric" pattern="[0-9]*"></div>
+<div><label for="s-kmf">Kms al final</label><input id="s-kmf" name="kmFinal" inputmode="numeric" pattern="[0-9]*"></div>
+</div>
+<p class="hint">Recorrido: <span class="km" id="sKm">–</span></p>
+<label for="s-obs">Itinerario y observaciones del servicio</label>
+<textarea id="s-obs" name="observaciones" placeholder="Puedes escribir o dictar"></textarea>
+<div class="acts"><button type="button" class="sm mic" id="sMic" aria-pressed="false" hidden>Dictar</button><button type="button" class="sm" id="sItin">Usar el itinerario de la visita</button></div>
+<p class="hint" id="sMicHint"></p>
+<label><input type="checkbox" name="firmar" id="s-firmar" style="width:auto;min-height:0;margin-right:8px">Añadir mi firma guardada</label>
+<p class="hint" id="sFirmaHint"></p>
+</form>
+<div class="card">
+<div class="paso"><b>3</b><h3 style="margin:0">Tickets y justificantes</h3></div>
+<p class="hint">Haz una foto al ticket de gasolina (o elige una foto o PDF). Se añaden al final del parte.</p>
+<label for="sgTicket">Añadir ticket</label>
+<input id="sgTicket" type="file" accept="image/*,application/pdf" multiple>
+<div class="thumbs" id="sgThumbs"></div>
+</div>
+<div class="card">
+<div class="paso"><b>4</b><h3 style="margin:0">Generar y enviar</h3></div>
+<p class="hint" id="sgEnvioHint"></p>
+<div class="acts"><button type="button" class="pri" id="bEnviar">Enviar parte por email</button></div>
+<div class="acts"><button type="button" class="sm" id="bParte">Descargar parte (PDF)</button><button type="button" class="sm" id="bCopyMail">Copiar email del Parque Móvil</button><a class="sm" id="aMail" href="#">Abrir email con asunto</a></div>
+<p class="hint" id="sgEstado"></p>
+</div>
+</section>
+
+<section id="v-ajustes" hidden>
+<h2>Ajustes</h2>
+<form id="fp" class="card" novalidate>
+<h3 style="margin:0">Tus datos</h3>
+<label for="p-nombre">Apellidos y nombre</label><input id="p-nombre" name="nombre" autocomplete="name">
+<div class="row">
+<div><label for="p-nif">NIF</label><input id="p-nif" name="nif"></div>
+<div><label for="p-cargo">Cargo / destino</label><input id="p-cargo" name="cargo"></div>
+</div>
+<div class="row">
+<div><label for="p-tel">Teléfono</label><input id="p-tel" name="telefono" inputmode="tel"></div>
+<div><label for="p-mov">Móvil</label><input id="p-mov" name="movil" inputmode="tel"></div>
+</div>
+<label for="p-email">Email</label><input id="p-email" name="email" type="email" inputmode="email">
+<h3 style="margin:20px 0 0">Dirección de la Delegación</h3>
+<label for="p-dc">Encabezado <small>una línea</small></label><input id="p-dc" name="dirCab">
+<div class="row">
+<div><label for="p-d1">Pie, línea 1</label><input id="p-d1" name="dirPie1"></div>
+<div><label for="p-d2">Pie, línea 2</label><input id="p-d2" name="dirPie2"></div>
+</div>
+<h3 style="margin:20px 0 0">Parque Móvil</h3>
+<label for="p-pm">Email al que envías el parte</label><input id="p-pm" name="emailPM" type="email" inputmode="email" placeholder="parque.movil@...">
+<label for="p-tipos">Tipos de vehículo <small>separados por comas; el primero es el habitual</small></label><input id="p-tipos" name="tipos">
+<div class="acts"><button class="pri" type="submit">Guardar ajustes</button></div>
+</form>
+<div class="card">
+<h3 style="margin:0">Plantilla Word</h3>
+<p class="hint" id="plEstado">Sin plantilla cargada.</p>
+<label for="plFile">Cargar plantilla (.dotx o .docx)</label>
+<input id="plFile" type="file" accept=".dotx,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.template,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<p class="hint">Se usa tu propia plantilla con sus campos de combinación. Se guarda solo en este dispositivo.</p>
+</div>
+<div class="card">
+<h3 style="margin:0">Mi firma</h3>
+<p class="hint">Opcional. Fírmala con el dedo; se puede añadir al parte del vehículo.</p>
+<canvas class="firma" id="firma" aria-label="Zona de firma"></canvas>
+<div class="acts"><button type="button" class="sm" id="bFirmaOk">Guardar firma</button><button type="button" class="sm" id="bFirmaBorrar">Borrar</button></div>
+<p class="hint" id="firmaEstado"></p>
+</div>
+<div class="card">
+<h3 style="margin:0">Copia de seguridad</h3>
+<p class="hint" id="almacen">Todo se guarda solo en este dispositivo. Haz una copia de vez en cuando o antes de cambiar de móvil.</p>
+<div class="acts"><button type="button" class="sm" id="bBackup">Exportar copia</button><label class="sm" for="impFile" style="margin:0;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer">Importar copia</label></div>
+<input id="impFile" type="file" accept=".json,application/json" hidden>
+</div>
+</section>
+</main>
+
+<nav>
+<a href="#nueva" data-v="nueva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nueva</a>
+<a href="#registro" data-v="registro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Registro</a>
+<a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Ajustes</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/vendor/jszip.min.js" defer></script>
+<script src="js/vendor/pdf-lib.min.js" defer></script>
+<script src="js/vendor/pdf.min.js" defer></script>
+<script src="js/motor.js" defer></script>
+<script src="js/parte.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>

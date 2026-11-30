@@ -1,0 +1,16 @@
+{
+  "name": "Salidas de campo",
+  "short_name": "Salidas",
+  "description": "Solicitudes de comisión de servicio, registro de salidas y parte del vehículo",
+  "lang": "es",
+  "start_url": "./#registro",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3ee",
+  "theme_color": "#1f4d36",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
